@@ -1,0 +1,31 @@
+FROM node:18-alpine
+
+# Set working directory
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install dependencies
+RUN npm install
+
+# Copy application code
+COPY . .
+
+# Expose port
+EXPOSE 3000
+
+# Create environment file
+RUN echo "NEXT_PUBLIC_API_URL=http://localhost:8000" > .env.local
+
+# Build the application
+RUN npm run build
+
+# Create startup script
+RUN echo '#!/bin/sh\n\
+echo "Starting InsightEdge Finance Frontend..."\n\
+npm run start' > start.sh && \
+    chmod +x start.sh
+
+# Run the application
+CMD ["./start.sh"]
